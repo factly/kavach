@@ -76,6 +76,11 @@ func checker(w http.ResponseWriter, r *http.Request) {
 
 	if err == nil {
 		user.IsActive = true
+		// First loaded the stored row over the session's values, kid included, so a user stored
+		// without a kid (an imported or older account) or with an earlier identity's kept it, and
+		// lookups in Kratos by kid -- the user's active sessions -- found nothing. The session is
+		// this identity's: record it.
+		user.KID = identity["id"].(string)
 		err = model.DB.Model(&model.User{}).Where("email = ?", user.Email).Updates(&user).Error
 		if err != nil {
 			loggerx.Error(err)
